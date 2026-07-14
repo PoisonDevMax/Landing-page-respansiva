@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmX | Luxo selecionado</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap');
+    :root { --ink:#15202b; --muted:#64748b; --line:#dce3e8; --paper:#fff; --canvas:#f6f8f7; --green:#9d1822; --green-dark:#711018; --yellow:#d8af55; --particle:#9d1822; --shadow:#15202b14; }
+    body.dark { --ink:#f4f1ed; --muted:#aaa5a1; --line:#292929; --paper:#000; --canvas:#000; --green:#d72936; --green-dark:#f04451; --yellow:#d8af55; --particle:#ec1c2d; --shadow:#ec1c2d24; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:'DM Sans', Arial, sans-serif; color:var(--ink); background:var(--canvas); transition:background .35s, color .35s; }
+    button, input, select { font:inherit; }
+    #particles { position:fixed; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; opacity:.45; }
+    header { background:color-mix(in srgb, var(--paper) 90%, transparent); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; backdrop-filter:blur(12px); }
+    .topbar { max-width:1180px; min-height:72px; padding:0 24px; margin:auto; display:flex; align-items:center; gap:26px; }
+    .brand { color:var(--green); font-family:'Playfair Display', Georgia, serif; font-size:30px; font-style:italic; font-weight:800; letter-spacing:0; text-decoration:none; }
+    .search { flex:1; position:relative; }
+    .search input { width:100%; border:1px solid var(--line); border-radius:6px; padding:13px 42px 13px 14px; outline:none; background:var(--paper); color:var(--ink); }
+    .search input:focus { border-color:var(--green); box-shadow:0 0 0 3px #167b5520; }
+    .search span { position:absolute; right:15px; top:12px; color:var(--muted); }
+    .header-link { color:var(--ink); text-decoration:none; white-space:nowrap; font-size:14px; border:0; background:transparent; cursor:pointer; }
+    .button { border:0; border-radius:6px; padding:12px 16px; background:var(--green); color:#fff; font-weight:700; cursor:pointer; transition:transform .2s, background .2s, box-shadow .2s; }
+    .button:hover { background:var(--green-dark); transform:translateY(-2px); box-shadow:0 8px 16px var(--shadow); }
+    .button-outline { background:var(--paper); color:var(--green); border:1px solid var(--green); }
+    main { max-width:1180px; margin:auto; padding:32px 24px 54px; }
+    .intro { display:grid; grid-template-columns:1.1fr .9fr; overflow:hidden; min-height:225px; background:var(--ink); color:#fff; border-radius:8px; box-shadow:0 16px 36px var(--shadow); animation:enter .65s ease both; }
+    body.dark .intro { background:#000; border:1px solid #1d1d1d; }
+    .intro-copy { padding:38px; }
+    .intro h1, h2 { font-family:'Playfair Display', Georgia, serif; }
+    .intro h1 { font-size:38px; margin:0 0 12px; line-height:1.1; }
+    .intro p { margin:0 0 22px; max-width:470px; color:#d9e1e7; line-height:1.5; }
+    .intro .button { background:var(--yellow); color:#24211a; }
+    .intro-art { position:relative; overflow:hidden; min-height:180px; background:#000; }
+    .intro-art::after { content:'FARMX / PRIVATE SELECTION'; position:absolute; inset:auto 20px 18px; color:#fff; font-size:11px; font-weight:bold; letter-spacing:2px; }
+    .intro-art img { width:100%; height:100%; min-height:225px; object-fit:cover; display:block; opacity:.84; }
+    .section-head { display:flex; justify-content:space-between; align-items:center; margin:34px 0 16px; }
+    h2 { margin:0; font-size:22px; }
+    .section-head a { color:var(--green); font-size:14px; font-weight:bold; }
+    .categories { display:grid; grid-template-columns:repeat(6, 1fr); gap:10px; }
+    .category { background:var(--paper); border:1px solid var(--line); padding:16px 10px; border-radius:6px; cursor:pointer; text-align:center; color:var(--ink); transition:transform .2s, border-color .2s, background .35s; }
+    .category:hover { transform:translateY(-3px); }
+    .category:hover, .category.active { border-color:var(--green); color:var(--green); background:color-mix(in srgb, var(--green) 10%, var(--paper)); }
+    .category .icon { display:block; font-size:24px; margin-bottom:8px; }
+    .content { display:grid; grid-template-columns:220px 1fr; gap:24px; }
+    .filters { background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:18px; height:max-content; }
+    .filters h3 { margin:0 0 16px; font-size:16px; }
+    .filters label { display:block; color:var(--muted); font-size:13px; font-weight:bold; margin:16px 0 7px; }
+    select, .price-input { width:100%; padding:10px; border:1px solid var(--line); border-radius:5px; background:var(--paper); color:var(--ink); }
+    .price { display:flex; align-items:center; gap:6px; }
+    .price-input { min-width:0; }
+    .list-toolbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+    .result-count { font-size:14px; color:var(--muted); }
+    .product-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+    .product { background:var(--paper); border:1px solid var(--line); border-radius:6px; overflow:hidden; cursor:pointer; transition:transform .15s, box-shadow .15s, background .35s; animation:enter .45s ease both; }
+    .product:hover { transform:translateY(-4px); box-shadow:0 10px 22px var(--shadow); }
+    .product-image { height:175px; background:#000; position:relative; }
+    .product-image::after { content:'FARMX'; color:#d8af55; font-family:'Playfair Display', Georgia, serif; font-size:24px; font-style:italic; position:absolute; inset:0; display:grid; place-items:center; }
+    .product img { position:relative; z-index:1; width:100%; height:175px; object-fit:cover; display:block; background:#e7eceb; }
+    .product-info { padding:13px; }
+    .product-title { font-size:15px; margin:0 0 9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .price-label { font-size:18px; font-weight:800; margin-bottom:7px; }
+    .meta { color:var(--muted); font-size:12px; }
+    dialog { border:0; border-radius:8px; box-shadow:0 16px 50px #0004; padding:0; width:min(520px, calc(100% - 30px)); background:var(--paper); color:var(--ink); }
+    #detail-modal { width:min(820px, calc(100% - 30px)); }
+    dialog::backdrop { background:#15202b80; }
+    .modal { padding:28px; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+    .modal h2 { font-size:22px; }
+    .close { background:transparent; border:0; cursor:pointer; font-size:25px; color:var(--muted); }
+    .form-grid { display:grid; gap:14px; }
+    .form-grid label { font-size:13px; font-weight:bold; display:grid; gap:6px; }
+    .form-grid input, .form-grid select { padding:11px; border:1px solid var(--line); border-radius:5px; background:var(--paper); color:var(--ink); }
+    .form-note { color:var(--muted); font-size:12px; line-height:1.4; margin:0; }
+    .form-message { min-height:18px; margin:0; color:var(--green); font-size:13px; line-height:1.35; }
+    .form-message.error { color:#d72936; }
+    .auth-switch { border:0; padding:0; color:var(--green); background:transparent; cursor:pointer; font-weight:bold; text-align:left; }
+    .upload-preview { display:none; width:100%; height:135px; object-fit:cover; border:1px solid var(--line); border-radius:5px; background:#000; }
+    .upload-preview.show { display:block; }
+    .detail-layout { display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start; }
+    .detail-image { width:100%; aspect-ratio:1; object-fit:cover; background:#000; border:1px solid var(--line); border-radius:6px; }
+    .detail-category { color:var(--green); font-size:12px; font-weight:bold; letter-spacing:1px; text-transform:uppercase; margin:0 0 8px; }
+    .detail-title { margin:0 0 12px; font-size:29px; line-height:1.12; }
+    .detail-price { font-size:27px; font-weight:800; margin:0 0 14px; }
+    .detail-description { color:var(--muted); line-height:1.5; margin:0 0 18px; }
+    .detail-facts { display:grid; gap:9px; padding:15px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); color:var(--muted); font-size:14px; margin-bottom:18px; }
+    .detail-facts strong { color:var(--ink); }
+    .detail-actions { display:grid; grid-template-columns:1fr auto; gap:10px; }
+    .icon-button, .floating-button { display:grid; place-items:center; border:0; cursor:pointer; color:#fff; background:var(--green); box-shadow:0 8px 20px var(--shadow); transition:transform .2s, background .2s; }
+    .icon-button { width:38px; height:38px; border-radius:50%; font-size:18px; flex:0 0 auto; }
+    .floating-actions { position:fixed; right:24px; bottom:24px; z-index:4; display:grid; gap:10px; }
+    .floating-button { width:46px; height:46px; border-radius:50%; font-size:20px; }
+    .icon-button:hover, .floating-button:hover { background:var(--green-dark); transform:translateY(-3px) scale(1.04); }
+    .top-button { opacity:0; pointer-events:none; transform:translateY(12px); }
+    .top-button.show { opacity:1; pointer-events:auto; transform:translateY(0); }
+    .mini-chat { position:fixed; left:24px; bottom:24px; z-index:8; width:min(340px, calc(100% - 32px)); overflow:hidden; border:1px solid var(--line); border-radius:7px; background:var(--paper); box-shadow:0 16px 40px #0008; transform:translateY(0); transition:opacity .2s, transform .2s; }
+    .mini-chat.hidden { opacity:0; pointer-events:none; transform:translateY(20px); }
+    .chat-head { min-height:54px; padding:0 12px 0 16px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+    .chat-person { display:grid; gap:2px; min-width:0; }
+    .chat-person strong { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .chat-person span { color:var(--muted); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .chat-log { height:240px; overflow:auto; padding:14px; display:grid; align-content:start; gap:8px; background:#00000008; }
+    body.dark .chat-log { background:#000; }
+    .chat-bubble { max-width:82%; padding:9px 11px; border-radius:6px; background:var(--canvas); color:var(--ink); font-size:13px; line-height:1.35; }
+    .chat-bubble.mine { margin-left:auto; color:#fff; background:var(--green); }
+    .chat-empty { color:var(--muted); font-size:13px; line-height:1.4; }
+    .chat-form { display:flex; gap:8px; padding:10px; border-top:1px solid var(--line); }
+    .chat-form input { min-width:0; flex:1; padding:10px; border:1px solid var(--line); border-radius:5px; background:var(--paper); color:var(--ink); }
+    .chat-form .button { padding:10px 12px; }
+    @keyframes enter { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+    @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
+    @media (max-width:800px) { .topbar { gap:12px; padding:0 16px; } .header-link { display:none; } main { padding:22px 16px; } .intro { grid-template-columns:1fr; } .intro-art { display:none; } .categories { grid-template-columns:repeat(3, 1fr); } .content { grid-template-columns:1fr; } .filters { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; align-items:end; } .filters h3 { display:none; } .filters label { margin:0; } .product-grid { grid-template-columns:repeat(2,1fr); } .detail-layout { grid-template-columns:1fr; } }
+    @media (max-width:480px) { .brand { font-size:21px; } .topbar .button { padding:10px; } .intro-copy { padding:28px 22px; } .intro h1 { font-size:28px; } .filters { grid-template-columns:1fr; } .product-grid { gap:10px; } .product-image, .product img { height:135px; } }
+  </style>
+</head>
+<body>
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <header>
+    <nav class="topbar">
+      <a class="brand" href="#">FarmX</a>
+      <div class="search"><input id="search" type="search" placeholder="Busque sua proxima peca exclusiva"><span>⌕</span></div>
+      <a class="header-link" href="#produtos">Explorar</a>
+      <button class="header-link" id="auth-button" type="button">Entrar</button>
+      <button class="icon-button" id="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar tema">◐</button>
+      <button class="button" id="open-modal">+ Anunciar</button>
+    </nav>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="intro-copy"><h1>Luxo que merece uma nova historia.</h1><p>Compre e venda pecas exclusivas, autenticadas e selecionadas para um guarda-roupa sem excessos.</p><button class="button" id="hero-sell">Vender uma peca</button></div>
+      <div class="intro-art"><img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=85" alt="Selecao de moda de luxo" onerror="this.remove()"></div>
+    </section>
+    <section aria-labelledby="categories-title">
+      <div class="section-head"><h2 id="categories-title">Categorias</h2></div>
+      <div class="categories" id="categories">
+        <button class="category active" data-category="Todos"><span class="icon">◈</span>Todos</button>
+        <button class="category" data-category="Roupas"><span class="icon">♧</span>Roupas</button>
+        <button class="category" data-category="Eletronicos"><span class="icon">▣</span>Eletronicos</button>
+        <button class="category" data-category="Casa"><span class="icon">⌂</span>Casa</button>
+        <button class="category" data-category="Acessorios"><span class="icon">◇</span>Acessorios</button>
+        <button class="category" data-category="Esportes"><span class="icon">◉</span>Esportes</button>
+      </div>
+    </section>
+    <section id="produtos" aria-labelledby="products-title">
+      <div class="section-head"><h2 id="products-title">Anuncios recentes</h2><a href="#produtos">Ver todos</a></div>
+      <div class="content">
+        <aside class="filters"><h3>Filtrar</h3><label>Localizacao<select id="location"><option value="">Todo o Brasil</option><option>São Paulo, SP</option><option>Rio de Janeiro, RJ</option><option>Belo Horizonte, MG</option></select></label><label>Preco<div class="price"><input class="price-input" id="min-price" type="number" placeholder="Min"><span>-</span><input class="price-input" id="max-price" type="number" placeholder="Max"></div></label><label>Ordenar por<select id="sort"><option value="recent">Mais recentes</option><option value="low">Menor preco</option><option value="high">Maior preco</option></select></label></aside>
+        <div><div class="list-toolbar"><span class="result-count" id="result-count"></span></div><div class="product-grid" id="product-grid"></div></div>
+      </div>
+    </section>
+  </main>
+  <div class="floating-actions">
+    <button class="floating-button top-button" id="top-button" type="button" aria-label="Voltar ao topo" title="Voltar ao topo">↑</button>
+    <button class="floating-button" id="floating-sell" type="button" aria-label="Criar anuncio" title="Criar anuncio">+</button>
+  </div>
+  <aside class="mini-chat hidden" id="mini-chat" aria-label="Conversa com vendedor">
+    <div class="chat-head"><div class="chat-person"><strong id="chat-seller">Vendedor</strong><span id="chat-product">Produto</span></div><button class="close" id="close-chat" type="button" aria-label="Fechar conversa">×</button></div>
+    <div class="chat-log" id="chat-log"></div>
+    <form class="chat-form" id="chat-form"><input id="chat-input" maxlength="500" required placeholder="Escreva uma mensagem"><button class="button" type="submit">Enviar</button></form>
+  </aside>
+  <dialog id="ad-modal"><form class="modal" id="ad-form"><div class="modal-head"><h2>Criar anuncio</h2><button class="close" type="button" id="close-modal" aria-label="Fechar">×</button></div><div class="form-grid"><label>Titulo do item<input required name="title" maxlength="80" placeholder="Ex.: Bolsa italiana em couro"></label><label>Categoria<select name="category"><option>Roupas</option><option>Acessorios</option><option>Eletronicos</option><option>Casa</option><option>Esportes</option></select></label><label>Preco (R$)<input required name="price" type="number" min="1" max="9999999" step="0.01" placeholder="0,00"></label><label>Cidade<input required name="city" maxlength="60" placeholder="Ex.: Curitiba, PR"></label><label>Imagem do item<input required id="image-file" name="imageFile" type="file" accept="image/png,image/jpeg,image/webp"></label><img class="upload-preview" id="upload-preview" alt="Previa da imagem selecionada"><p class="form-note" id="image-note">Selecione uma imagem da galeria ou do computador. O arquivo sera ajustado automaticamente.</p><label>Descricao<input required name="description" maxlength="240" placeholder="Estado, medidas e detalhes da peca"></label><button class="button" type="submit">Publicar anuncio</button><p class="form-note">O anuncio e a imagem ficam salvos neste navegador.</p></div></form></dialog>
+  <dialog id="detail-modal"><section class="modal"><div class="modal-head"><span></span><button class="close" type="button" id="close-detail" aria-label="Fechar">×</button></div><div class="detail-layout"><img class="detail-image" id="detail-image" alt=""><div><p class="detail-category" id="detail-category"></p><h2 class="detail-title" id="detail-title"></h2><p class="detail-price" id="detail-price"></p><p class="detail-description" id="detail-description"></p><div class="detail-facts"><span>Localizacao: <strong id="detail-city"></strong></span><span>Vendido por: <strong id="detail-seller"></strong></span><span>Condicao: <strong>Pre-owned selecionado</strong></span></div><div class="detail-actions"><button class="button" id="buy-button" type="button">Tenho interesse</button><button class="button button-outline" id="contact-button" type="button">Contato</button></div><p class="form-message" id="detail-message" role="status"></p></div></div></section></dialog>
+  <dialog id="auth-modal"><form class="modal" id="auth-form"><div class="modal-head"><h2 id="auth-title">Entrar na FarmX</h2><button class="close" type="button" id="close-auth" aria-label="Fechar">×</button></div><div class="form-grid"><label id="name-row" hidden>Nome<input name="name" maxlength="40" autocomplete="name"></label><label>E-mail<input required name="email" type="email" autocomplete="email" maxlength="120"></label><label>Senha<input required name="password" type="password" minlength="8" autocomplete="current-password"></label><p class="form-note" id="password-note">Use sua conta para anunciar uma peca.</p><p class="form-message" id="auth-message" role="status"></p><button class="button" id="auth-submit" type="submit">Entrar</button><button class="auth-switch" id="auth-switch" type="button">Criar uma conta</button></div></form></dialog>
+  <script>
+    const products = [
+      { title:'Balenciaga Hourglass Mini', category:'Acessorios', price:9800, city:'São Paulo, SP', image:'https://images.unsplash.com/photo-1585488434455-2d7b2c0ddcdd?auto=format&fit=crop&w=600&q=80', date:6 },
+      { title:'Versace Medusa Greca Watch', category:'Acessorios', price:6200, city:'Rio de Janeiro, RJ', image:'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=600&q=80', date:5 },
+      { title:'Polo Ralph Lauren Wool Blazer', category:'Roupas', price:1950, city:'Belo Horizonte, MG', image:'https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?auto=format&fit=crop&w=600&q=80', date:4 },
+      { title:'Gucci Horsebit 1955', category:'Acessorios', price:11400, city:'São Paulo, SP', image:'https://images.unsplash.com/photo-1594223274512-ad4803739b7c?auto=format&fit=crop&w=600&q=80', date:3 },
+      { title:'Prada Re-Nylon Bucket Hat', category:'Acessorios', price:2850, city:'Curitiba, PR', image:'https://images.unsplash.com/photo-1521369909029-2afed882baee?auto=format&fit=crop&w=600&q=80', date:2 },
+      { title:'Saint Laurent Leather Jacket', category:'Roupas', price:7600, city:'São Paulo, SP', image:'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=600&q=80', date:1 }
+    ];
+    const ADS_KEY = 'farmx-ads-v1';
+    try { const savedAds = JSON.parse(localStorage.getItem(ADS_KEY) || '[]'); if (Array.isArray(savedAds)) products.unshift(...savedAds); } catch { localStorage.removeItem(ADS_KEY); }
+    let selectedCategory = 'Todos';
+    const grid = document.querySelector('#product-grid');
+    const brl = new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL' });
+    const escapeHtml = value => String(value).replace(/[&<>'"]/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' }[char]));
+    function safeImageUrl(value) { const source = String(value || ''); if (/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=\s]+$/i.test(source)) return source; try { const url = new URL(source); return ['https:', 'http:'].includes(url.protocol) ? url.href : ''; } catch { return ''; } }
+    function render() {
+      const term = document.querySelector('#search').value.toLowerCase(); const city = document.querySelector('#location').value;
+      const min = Number(document.querySelector('#min-price').value) || 0; const max = Number(document.querySelector('#max-price').value) || Infinity;
+      const sort = document.querySelector('#sort').value;
+      const visible = products.filter(p => (selectedCategory === 'Todos' || p.category === selectedCategory) && (!term || p.title.toLowerCase().includes(term)) && (!city || p.city === city) && p.price >= min && p.price <= max)
+        .sort((a,b) => sort === 'low' ? a.price-b.price : sort === 'high' ? b.price-a.price : b.date-a.date);
+      document.querySelector('#result-count').textContent = `${visible.length} ${visible.length === 1 ? 'anuncio encontrado' : 'anuncios encontrados'}`;
+      grid.innerHTML = visible.map(p => { const image = safeImageUrl(p.image); const title = escapeHtml(p.title); const cityLabel = escapeHtml(p.city); const productIndex = products.indexOf(p); return `<article class="product" data-product-index="${productIndex}" tabindex="0" role="button" aria-label="Ver detalhes de ${title}"><div class="product-image">${image ? `<img src="${image}" alt="${title}" onerror="this.remove()">` : ''}</div><div class="product-info"><p class="product-title">${title}</p><div class="price-label">${brl.format(p.price)}</div><div class="meta">${cityLabel}</div></div></article>`; }).join('') || '<p>Nenhum anuncio encontrado com estes filtros.</p>';
+    }
+    const detailModal = document.querySelector('#detail-modal');
+    const detailImage = document.querySelector('#detail-image');
+    const detailMessage = document.querySelector('#detail-message');
+    let activeProduct = null;
+    function openProduct(product) { activeProduct = product; const source = safeImageUrl(product.image); if (source) detailImage.src = source; else detailImage.removeAttribute('src'); detailImage.alt = product.title; detailImage.onerror = () => detailImage.removeAttribute('src'); document.querySelector('#detail-category').textContent = product.category; document.querySelector('#detail-title').textContent = product.title; document.querySelector('#detail-price').textContent = brl.format(product.price); document.querySelector('#detail-description').textContent = product.description || 'Peca selecionada para uma nova historia na FarmX.'; document.querySelector('#detail-city').textContent = product.city; document.querySelector('#detail-seller').textContent = product.owner ? product.owner.split('@')[0] : 'Vendedor FarmX'; detailMessage.textContent = ''; detailModal.showModal(); }
+    grid.addEventListener('click', event => { const card = event.target.closest('[data-product-index]'); if (card) openProduct(products[Number(card.dataset.productIndex)]); });
+    grid.addEventListener('keydown', event => { if (event.key !== 'Enter' && event.key !== ' ') return; const card = event.target.closest('[data-product-index]'); if (card) { event.preventDefault(); openProduct(products[Number(card.dataset.productIndex)]); } });
+    document.querySelector('#close-detail').onclick = () => detailModal.close();
+    document.querySelector('#buy-button').onclick = () => { detailMessage.textContent = 'Interesse registrado. Em uma versao online, este pedido sera enviado ao vendedor.'; };
+    const miniChat = document.querySelector('#mini-chat');
+    const chatLog = document.querySelector('#chat-log');
+    const chatInput = document.querySelector('#chat-input');
+    let chatKey = '';
+    function sellerName(product) { return product.owner ? product.owner.split('@')[0] : 'Vendedor FarmX'; }
+    function loadChatMessages() { try { const messages = JSON.parse(localStorage.getItem(chatKey) || '[]'); return Array.isArray(messages) ? messages : []; } catch { return []; } }
+    function renderChat() { const messages = loadChatMessages(); chatLog.replaceChildren(); if (!messages.length) { const empty = document.createElement('p'); empty.className = 'chat-empty'; empty.textContent = 'Envie uma mensagem sobre este produto.'; chatLog.append(empty); return; } messages.forEach(message => { const bubble = document.createElement('div'); bubble.className = `chat-bubble${message.mine ? ' mine' : ''}`; bubble.textContent = message.text; chatLog.append(bubble); }); chatLog.scrollTop = chatLog.scrollHeight; }
+    function openChat(product) { chatKey = `farmx-chat-v1-${encodeURIComponent(`${product.owner || 'farmx'}-${product.title}`)}`; document.querySelector('#chat-seller').textContent = sellerName(product); document.querySelector('#chat-product').textContent = product.title; renderChat(); miniChat.classList.remove('hidden'); chatInput.focus(); }
+    document.querySelector('#close-chat').onclick = () => miniChat.classList.add('hidden');
+    document.querySelector('#chat-form').addEventListener('submit', event => { event.preventDefault(); const text = chatInput.value.trim(); if (!text || !chatKey) return; const messages = loadChatMessages(); messages.push({ text, mine:true, sentAt:Date.now() }); try { localStorage.setItem(chatKey, JSON.stringify(messages)); } catch { return; } chatInput.value = ''; renderChat(); });
+    document.querySelector('#contact-button').onclick = () => { if (!activeProduct) return; detailModal.close(); openChat(activeProduct); };
+    document.querySelectorAll('.category').forEach(button => button.addEventListener('click', () => { selectedCategory = button.dataset.category; document.querySelectorAll('.category').forEach(b => b.classList.toggle('active', b === button)); render(); }));
+    ['search','location','min-price','max-price','sort'].forEach(id => document.querySelector(`#${id}`).addEventListener('input', render));
+    const modal = document.querySelector('#ad-modal');
+    const authModal = document.querySelector('#auth-modal');
+    const authButton = document.querySelector('#auth-button');
+    let currentUser = null;
+    try { currentUser = JSON.parse(sessionStorage.getItem('farmx-session') || 'null'); } catch { sessionStorage.removeItem('farmx-session'); }
+    function openAdModal() { if (!currentUser) { setAuthMode('login'); authModal.showModal(); return; } modal.showModal(); }
+    function updateAuthButton() { authButton.textContent = currentUser ? 'Sair' : 'Entrar'; }
+    updateAuthButton();
+    document.querySelector('#open-modal').onclick = document.querySelector('#hero-sell').onclick = openAdModal;
+    document.querySelector('#close-modal').onclick = () => modal.close();
+    const imageFile = document.querySelector('#image-file');
+    const uploadPreview = document.querySelector('#upload-preview');
+    const imageNote = document.querySelector('#image-note');
+    function readImage(file) { return new Promise((resolve, reject) => { const image = new Image(); const url = URL.createObjectURL(file); image.onload = () => { URL.revokeObjectURL(url); resolve(image); }; image.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Nao foi possivel abrir esta imagem.')); }; image.src = url; }); }
+    async function compressImage(file) { if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Use uma imagem JPG, PNG ou WebP.'); if (file.size > 12 * 1024 * 1024) throw new Error('Escolha uma imagem de ate 12 MB.'); const image = await readImage(file); const maximum = 1200; const ratio = Math.min(1, maximum / Math.max(image.width, image.height)); const canvas = document.createElement('canvas'); canvas.width = Math.round(image.width * ratio); canvas.height = Math.round(image.height * ratio); const ctx = canvas.getContext('2d'); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(image, 0, 0, canvas.width, canvas.height); const result = canvas.toDataURL('image/jpeg', .82); if (result.length > 1800000) throw new Error('A imagem continua grande demais. Escolha outra imagem ou recorte-a.'); return result; }
+    imageFile.addEventListener('change', async () => { uploadPreview.classList.remove('show'); imageNote.textContent = 'Preparando imagem...'; try { const result = await compressImage(imageFile.files[0]); uploadPreview.src = result; uploadPreview.classList.add('show'); imageNote.textContent = 'Imagem pronta para publicar.'; } catch (error) { imageFile.value = ''; imageNote.textContent = error.message; } });
+    document.querySelector('#ad-form').addEventListener('submit', async event => { event.preventDefault(); if (!currentUser) return openAdModal(); const data = new FormData(event.target); let image; try { imageNote.textContent = 'Salvando imagem...'; image = await compressImage(imageFile.files[0]); } catch (error) { imageNote.textContent = error.message; return; } const ad = { title:data.get('title').trim(), category:data.get('category'), price:Number(data.get('price')), city:data.get('city').trim(), description:data.get('description').trim(), image, owner:currentUser.email, date:Date.now() }; products.unshift(ad); try { const saved = products.filter(item => item.owner); localStorage.setItem(ADS_KEY, JSON.stringify(saved)); } catch { products.shift(); imageNote.textContent = 'Nao ha espaco no navegador para salvar este anuncio.'; return; } modal.close(); event.target.reset(); uploadPreview.removeAttribute('src'); uploadPreview.classList.remove('show'); imageNote.textContent = 'Selecione uma imagem da galeria ou do computador. O arquivo sera ajustado automaticamente.'; selectedCategory='Todos'; document.querySelectorAll('.category').forEach(b => b.classList.toggle('active', b.dataset.category === 'Todos')); render(); });
+    document.querySelector('#floating-sell').onclick = openAdModal;
+    const USERS_KEY = 'farmx-users-v1';
+    const authForm = document.querySelector('#auth-form');
+    const authMessage = document.querySelector('#auth-message');
+    let authMode = 'login';
+    const textEncoder = new TextEncoder();
+    const bytesToBase64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+    const base64ToBytes = value => Uint8Array.from(atob(value), char => char.charCodeAt(0));
+    function loadUsers() { try { const users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); return Array.isArray(users) ? users : []; } catch { return []; } }
+    async function hashPassword(password, salt) { const key = await crypto.subtle.importKey('raw', textEncoder.encode(password), 'PBKDF2', false, ['deriveBits']); const hash = await crypto.subtle.deriveBits({ name:'PBKDF2', salt, iterations:210000, hash:'SHA-256' }, key, 256); return bytesToBase64(hash); }
+    function setAuthMode(mode) { authMode = mode; const signup = mode === 'signup'; document.querySelector('#auth-title').textContent = signup ? 'Criar conta FarmX' : 'Entrar na FarmX'; document.querySelector('#name-row').hidden = !signup; document.querySelector('#auth-submit').textContent = signup ? 'Criar conta' : 'Entrar'; document.querySelector('#auth-switch').textContent = signup ? 'Ja tenho uma conta' : 'Criar uma conta'; document.querySelector('#password-note').textContent = signup ? 'Use pelo menos 8 caracteres, incluindo uma letra e um numero.' : 'Use sua conta para anunciar uma peca.'; authForm.elements.password.autocomplete = signup ? 'new-password' : 'current-password'; authMessage.textContent = ''; authMessage.classList.remove('error'); }
+    function showAuthMessage(message, error = false) { authMessage.textContent = message; authMessage.classList.toggle('error', error); }
+    document.querySelector('#close-auth').onclick = () => authModal.close();
+    document.querySelector('#auth-switch').onclick = () => setAuthMode(authMode === 'login' ? 'signup' : 'login');
+    authButton.onclick = () => { if (currentUser) { currentUser = null; sessionStorage.removeItem('farmx-session'); updateAuthButton(); } else { setAuthMode('login'); authModal.showModal(); } };
+    authForm.addEventListener('submit', async event => { event.preventDefault(); if (!window.crypto || !crypto.subtle) return showAuthMessage('Abra este projeto por um servidor local com HTTPS para usar o login.', true); const data = new FormData(authForm); const email = data.get('email').trim().toLowerCase(); const password = data.get('password'); const name = data.get('name').trim(); if (authMode === 'signup' && (!/[a-zA-Z]/.test(password) || !/\d/.test(password))) return showAuthMessage('A senha precisa ter letra e numero.', true); const users = loadUsers(); const existing = users.find(user => user.email === email); if (authMode === 'signup') { if (existing) return showAuthMessage('Este e-mail ja possui uma conta.', true); const salt = crypto.getRandomValues(new Uint8Array(16)); const passwordHash = await hashPassword(password, salt); users.push({ name, email, salt:bytesToBase64(salt), passwordHash }); localStorage.setItem(USERS_KEY, JSON.stringify(users)); currentUser = { name, email }; } else { if (!existing) return showAuthMessage('E-mail ou senha invalidos.', true); const candidate = await hashPassword(password, base64ToBytes(existing.salt)); if (candidate !== existing.passwordHash) return showAuthMessage('E-mail ou senha invalidos.', true); currentUser = { name:existing.name, email }; } sessionStorage.setItem('farmx-session', JSON.stringify(currentUser)); updateAuthButton(); authForm.reset(); authModal.close(); });
+    const themeToggle = document.querySelector('#theme-toggle');
+    function setTheme(dark) { document.body.classList.toggle('dark', dark); themeToggle.textContent = dark ? '☀' : '◐'; localStorage.setItem('farmx-theme', dark ? 'dark' : 'light'); }
+    setTheme(localStorage.getItem('farmx-theme') === 'dark');
+    themeToggle.onclick = () => setTheme(!document.body.classList.contains('dark'));
+    const topButton = document.querySelector('#top-button');
+    window.addEventListener('scroll', () => topButton.classList.toggle('show', window.scrollY > 350));
+    topButton.onclick = () => window.scrollTo({ top:0, behavior:'smooth' });
+
+    const canvas = document.querySelector('#particles');
+    const context = canvas.getContext('2d');
+    const particles = Array.from({ length:52 }, () => ({ x:0, y:0, dx:0, dy:0, size:0 }));
+    function resizeParticles() { canvas.width = innerWidth * devicePixelRatio; canvas.height = innerHeight * devicePixelRatio; context.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); particles.forEach(p => { p.x = Math.random() * innerWidth; p.y = Math.random() * innerHeight; p.dx = (Math.random() - .5) * .35; p.dy = (Math.random() - .5) * .35; p.size = Math.random() * 2 + .6; }); }
+    function particleColor() { return getComputedStyle(document.body).getPropertyValue('--particle').trim(); }
+    function animateParticles() { context.clearRect(0, 0, innerWidth, innerHeight); context.fillStyle = particleColor(); context.strokeStyle = particleColor(); particles.forEach((p, index) => { p.x += p.dx; p.y += p.dy; if (p.x < 0 || p.x > innerWidth) p.dx *= -1; if (p.y < 0 || p.y > innerHeight) p.dy *= -1; context.globalAlpha = .46; context.beginPath(); context.arc(p.x, p.y, p.size, 0, Math.PI * 2); context.fill(); for (let other = index + 1; other < particles.length; other++) { const q = particles[other]; const distance = Math.hypot(p.x - q.x, p.y - q.y); if (distance < 110) { context.globalAlpha = .10 * (1 - distance / 110); context.beginPath(); context.moveTo(p.x, p.y); context.lineTo(q.x, q.y); context.stroke(); } } }); context.globalAlpha = 1; requestAnimationFrame(animateParticles); }
+    resizeParticles(); animateParticles(); window.addEventListener('resize', resizeParticles);
+    render();
+  </script>
+</body>
+</html>
